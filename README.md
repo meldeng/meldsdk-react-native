@@ -24,7 +24,7 @@ cd ios && USE_FRAMEWORKS=static pod install
 ```
 
 This release (0.12.0) requires **MeldSDK 0.12.x** (`~> 0.12.0`) for `Meld.ensureReady`, on top of
-Coinme card (0.11) and the readiness checks 0.10 introduced.
+Polygon (formerly Coinme) card (0.11) and the readiness checks 0.10 introduced.
 
 **Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.12.0`.** The wrapper's
 podspec already brings MeldSDK, so your app needs no pin. Look for a Podfile line such as
@@ -51,7 +51,7 @@ Nothing to wire up beyond autolinking: the wrapper's Gradle module pulls in the 
 projects. `minSdk 24`+. The Android SDK declares the `INTERNET` and `CAMERA` permissions (camera is
 used for in-widget KYC); they merge into your app automatically.
 
-This release requires **io.meld:meldsdk 0.10.0** for `Meld.ensureReady`, on top of Coinme card
+This release requires **io.meld:meldsdk 0.10.0** for `Meld.ensureReady`, on top of Polygon card
 (0.9.0) and the readiness checks 0.8.0 introduced. It brings `androidx.activity` and
 `androidx.browser` (Custom Tabs for hosted pages) with it. To build against an unreleased native
 checkout instead, publish it to Maven Local and pass the same version to the app build:
@@ -458,15 +458,17 @@ before it works in production. It needs a physical phone. See
 [meldsdk-android's Google Pay section](https://github.com/meldeng/meldsdk-android#google-pay) for
 the device requirements, TEST-environment orders and troubleshooting.
 
-### Coinme card
+### Polygon (formerly Coinme) card
 
-A `CREDIT_DEBIT_CARD` order on `VENDOR_SDK` with `COINME_VAULT` runs Coinme's checkout in a WebView
+Coinme, Inc. is now Polygon Labs Payments. The API values stay `COINME`.
+
+A `CREDIT_DEBIT_CARD` order on `VENDOR_SDK` with `COINME_VAULT` runs Polygon's checkout in a WebView
 inside the component's view, on both platforms, so give the component a visible size. It shows the
 customer's saved Coinme cards or Coinme's secure card fields; the native SDKs run it from the bundled
 Meld web SDK, so there is nothing to install from Coinme and no extra build requirement. Declare the
 device signals Coinme's Risk SDK collects in your App Store and Google Play privacy answers, as listed
-in [meldsdk-ios's](https://github.com/meldeng/meldsdk-ios#coinme-card) and
-[meldsdk-android's](https://github.com/meldeng/meldsdk-android#coinme-card-coinme_vault) Coinme
+in [meldsdk-ios's](https://github.com/meldeng/meldsdk-ios#polygon-formerly-coinme-card) and
+[meldsdk-android's](https://github.com/meldeng/meldsdk-android#polygon-formerly-coinme-card-coinme_vault) Polygon
 sections.
 
 ## Events
@@ -541,7 +543,7 @@ These seven codes, and their `attemptMayExist` values, are the same in every Mel
 | `PAYMENT_OUTCOME_UNKNOWN` | **true** | Follow the order through your backend; never pay this order again |
 | `PROVIDER_LOAD_FAILED` | **true** | The provider's page did not load. With `recoverable: true` the surface stays up and the customer may carry on; otherwise follow the order before offering a new one |
 
-Both platforms report `VERIFICATION_PENDING` for Coinme card when Coinme was still verifying a newly
+Both platforms report `VERIFICATION_PENDING` for Polygon card when Polygon was still verifying a newly
 added card after three minutes. `e.detail` carries the raw provider event and code (for example
 `onramp_api.load_error:ERROR_CODE_GUEST_APPLE_PAY_NOT_SUPPORTED`), for logging only.
 
