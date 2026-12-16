@@ -263,7 +263,7 @@ switch (result.status) {
 
 `result.providers` gives each provider's `status`, `eligible` and its `open` steps (empty when the run
 was cancelled from JavaScript). Each open step carries Meld's `reason` when there is one and, on a
-share the provider refused, its `errorCodes` (such as Coinme's `PHONE_VERIFICATION_REQUIRED`; absent
+share the provider refused, its `errorCodes` (such as Polygon's `PHONE_VERIFICATION_REQUIRED`; absent
 when there are none). The SDK does not act on them. `result.continuation` lists the steps a provider
 declares to run inside `<MeldWidget>` after create, today only Stripe's identity check, so `READY`
 can still be followed by them. Stripe orders are presented on iOS only; on Android their
@@ -464,9 +464,9 @@ Coinme, Inc. is now Polygon Labs Payments. The API values stay `COINME`.
 
 A `CREDIT_DEBIT_CARD` order on `VENDOR_SDK` with `COINME_VAULT` runs Polygon's checkout in a WebView
 inside the component's view, on both platforms, so give the component a visible size. It shows the
-customer's saved Coinme cards or Coinme's secure card fields; the native SDKs run it from the bundled
-Meld web SDK, so there is nothing to install from Coinme and no extra build requirement. Declare the
-device signals Coinme's Risk SDK collects in your App Store and Google Play privacy answers, as listed
+customer's saved Polygon cards or Polygon's secure card fields; the native SDKs run it from the bundled
+Meld web SDK, so there is nothing to install from Polygon and no extra build requirement. Declare the
+device signals Polygon's Risk SDK collects in your App Store and Google Play privacy answers, as listed
 in [meldsdk-ios's](https://github.com/meldeng/meldsdk-ios#polygon-formerly-coinme-card) and
 [meldsdk-android's](https://github.com/meldeng/meldsdk-android#polygon-formerly-coinme-card-coinme_vault) Polygon
 sections.
