@@ -51,16 +51,18 @@ Nothing to wire up beyond autolinking: the wrapper's Gradle module pulls in the 
 projects. `minSdk 24`+. The Android SDK declares the `INTERNET` and `CAMERA` permissions (camera is
 used for in-widget KYC); they merge into your app automatically.
 
-This release requires **io.meld:meldsdk 0.10.0** for `Meld.ensureReady`, on top of Polygon card
-(0.9.0) and the readiness checks 0.8.0 introduced. It brings `androidx.activity` and
-`androidx.browser` (Custom Tabs for hosted pages) with it. To build against an unreleased native
-checkout instead, publish it to Maven Local and pass the same version to the app build:
+This release requires **io.meld:meldsdk 0.11.0** for Banxa Google Pay, on top of `Meld.ensureReady`
+(0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0 introduced. It brings Primer's Android
+SDK, `androidx.activity` and `androidx.browser` (Custom Tabs for hosted pages) with it. Primer needs
+`compileSdk 36` and Android Gradle plugin 8.9.1 or later, and `play-services-wallet` on 19.x. To
+build against an unreleased native checkout instead, publish it to Maven Local and pass the same
+version to the app build:
 
 ```bash
 # in meldsdk-android
-./gradlew :meldsdk:publishToMavenLocal -PmeldsdkVersion=0.10.0-local
-# in the app's android/ directory (or export ORG_GRADLE_PROJECT_meldSdkVersion=0.10.0-local)
-./gradlew :app:assembleDebug -PmeldSdkVersion=0.10.0-local
+./gradlew :meldsdk:publishToMavenLocal -PmeldsdkVersion=0.11.0-local
+# in the app's android/ directory (or export ORG_GRADLE_PROJECT_meldSdkVersion=0.11.0-local)
+./gradlew :app:assembleDebug -PmeldSdkVersion=0.11.0-local
 ```
 
 The override searches Maven Local for the `io.meld` group only. Without it the wrapper resolves
