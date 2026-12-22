@@ -15,10 +15,36 @@ const loadConfigPlugins = () => {
   }
 };
 
-const { withEntitlementsPlist } = loadConfigPlugins();
+const { withEntitlementsPlist, withPodfile } = loadConfigPlugins();
+
+// CocoaPods trunk became read-only on 2026-12-02, so MeldSDK 0.13.0 and later are published to
+// Meld's own specs repo. Declaring any source drops the implicit trunk one, so trunk goes back in
+// for React Native, Primer and Stripe.
+const MELD_SPECS = 'https://github.com/meldeng/Specs.git';
+const TRUNK = 'https://cdn.cocoapods.org/';
+
+const addMeldSpecsSource = (podfile) => {
+  if (podfile.includes(MELD_SPECS)) return podfile;
+  const hasTrunk = /^\s*source\s+['"](https:\/\/cdn\.cocoapods\.org\/?|https:\/\/github\.com\/CocoaPods\/Specs(\.git)?)['"]/m.test(podfile);
+  const lines = [`source '${MELD_SPECS}'`, ...(hasTrunk ? [] : [`source '${TRUNK}'`])];
+  return `${lines.join('\n')}\n${podfile}`;
+};
+
+const withMeldSpecsSource = (config) =>
+  withPodfile(config, (cfg) => {
+    cfg.modResults.contents = addMeldSpecsSource(cfg.modResults.contents);
+    return cfg;
+  });
 
 /**
- * Expo config plugin for native Apple Pay.
+ * Expo config plugin for the Meld SDK on iOS.
+ *
+ * Adds Meld's CocoaPods specs repo to the Podfile, where MeldSDK is published now that trunk is
+ * read-only. Every iOS app needs this, so add the plugin even without Apple Pay:
+ *
+ *   "plugins": ["@meldcrypto/react-native-sdk/plugin"]
+ *
+ * With merchant ids it also enables native Apple Pay.
  *
  * Adds the Apple Pay In-App Payments entitlement with your merchant id, so PassKit can present the
  * sheet and validate the merchant on-device.
@@ -67,12 +93,8 @@ const withMeldApplePay = (config, props = {}) => {
     .filter(Boolean);
   const merchantIds = [...new Set(ids)];
 
-  if (merchantIds.length === 0) {
-    throw new Error(
-      '@meldcrypto/react-native-sdk/plugin requires { merchantIds: [...] } or { merchantId } ' +
-        '(e.g. "merchant.com.yourcompany.app").',
-    );
-  }
+  config = withMeldSpecsSource(config);
+  if (merchantIds.length === 0) return config;
   return withEntitlementsPlist(config, (cfg) => {
     // Merge rather than replace: another plugin may already have contributed an id, and dropping
     // it would silently disable that provider's sheet at runtime with no build-time signal.
@@ -85,3 +107,4 @@ const withMeldApplePay = (config, props = {}) => {
 };
 
 module.exports = withMeldApplePay;
+module.exports.addMeldSpecsSource = addMeldSpecsSource;
