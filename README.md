@@ -16,8 +16,22 @@ autolinked — wire it per platform:
 
 ### iOS
 
-`MeldSDK` (the wrapper's pod dependency) resolves by name from CocoaPods trunk, so there's nothing
-to add to your `Podfile`. Just install with **static frameworks** (`MeldSDK` is a Swift pod):
+CocoaPods trunk became read-only on 2026-12-02, so `MeldSDK` 0.13.0 and later (the wrapper's pod
+dependency) are published to Meld's specs repo. Add it to the top of your `Podfile`, above trunk:
+
+```ruby
+source 'https://github.com/meldeng/Specs.git'
+source 'https://cdn.cocoapods.org/'
+```
+
+In Expo, add the config plugin instead, which writes those lines at prebuild. Merchant ids are
+optional; see Apple Pay below:
+
+```json
+"plugins": ["@meldcrypto/react-native-sdk/plugin"]
+```
+
+Then install with **static frameworks** (`MeldSDK` is a Swift pod):
 
 ```bash
 cd ios && USE_FRAMEWORKS=static pod install
