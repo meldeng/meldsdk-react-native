@@ -37,11 +37,11 @@ Then install with **static frameworks** (`MeldSDK` is a Swift pod):
 cd ios && USE_FRAMEWORKS=static pod install
 ```
 
-This release (0.14.0) requires **MeldSDK 0.13.x** (`~> 0.13.0`) for version 2 of the
-`STRIPE_CRYPTO_ONRAMP` card protocol, on top of `Meld.ensureReady` (0.12), Polygon (formerly Coinme)
+This release (0.14.1) requires **MeldSDK 0.13.x from 0.13.1** (`~> 0.13.1`) for Polygon card sell
+(`PAYOUT_TO_CARD`) and version 2 of the `STRIPE_CRYPTO_ONRAMP` card protocol, on top of `Meld.ensureReady` (0.12), Polygon (formerly Coinme)
 card (0.11) and the readiness checks 0.10 introduced.
 
-**Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.13.0`.** The wrapper's
+**Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.13.1`.** The wrapper's
 podspec already brings MeldSDK, so your app needs no pin. Look for a Podfile line such as
 `pod 'MeldSDK', '~> 0.12.0'`, and in Expo for an `expo-build-properties` entry such as
 `"extraPods": [{ "name": "MeldSDK", "version": "~> 0.12.0" }]` (prebuild again after changing it).
@@ -66,8 +66,8 @@ Nothing to wire up beyond autolinking: the wrapper's Gradle module pulls in the 
 projects. `minSdk 24`+. The Android SDK declares the `INTERNET` and `CAMERA` permissions (camera is
 used for in-widget KYC); they merge into your app automatically.
 
-This release requires **io.meld:meldsdk 0.11.0** for Banxa Google Pay, on top of `Meld.ensureReady`
-(0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0 introduced. It brings Primer's Android
+This release requires **io.meld:meldsdk 0.11.1** for Polygon card sell (`PAYOUT_TO_CARD`) and Banxa
+Google Pay (0.11.0), on top of `Meld.ensureReady` (0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0 introduced. It brings Primer's Android
 SDK, `androidx.activity` and `androidx.browser` (Custom Tabs for hosted pages) with it. Primer needs
 `compileSdk 36` and Android Gradle plugin 8.9.1 or later, and `play-services-wallet` on 19.x. To
 build against an unreleased native checkout instead, publish it to Maven Local and pass the same
