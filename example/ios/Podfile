@@ -26,7 +26,7 @@ target 'MeldRNDemo' do
   if ENV['MELD_IOS_SDK_PATH']
     pod 'MeldSDK', :path => File.expand_path(ENV['MELD_IOS_SDK_PATH'])
   else
-    pod 'MeldSDK', '~> 0.13.0'
+    pod 'MeldSDK', '~> 0.13.1'
   end
 
   use_react_native!(
