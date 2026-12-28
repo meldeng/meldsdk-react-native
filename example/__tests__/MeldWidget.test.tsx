@@ -62,6 +62,25 @@ test('a compatible binary receives the opaque order and forwards normalized even
   await act(async () => rendered.unmount());
 });
 
+test('the theme reaches the native component unchanged, and a new one does not remount it', async () => {
+  NativeModules.MeldModule.headlessProtocolVersion = 1;
+  const theme = {colors: {primary: '#E11D48'}, borderRadius: 12};
+  let rendered!: ReactTestRenderer.ReactTestRenderer;
+  await act(async () => {
+    rendered = ReactTestRenderer.create(<MeldWidget order={order} theme={theme} />);
+  });
+  const native = rendered.root.find(node => node.type === 'MockMeldWidget');
+  expect(native.props.theme).toBe(theme);
+  const nextTheme = {colors: {primary: '#2563EB'}};
+  await act(async () => {
+    rendered.update(<MeldWidget order={order} theme={nextTheme} />);
+  });
+  const afterUpdate = rendered.root.find(node => node.type === 'MockMeldWidget');
+  expect(afterUpdate).toBe(native);
+  expect(afterUpdate.props.theme).toBe(nextTheme);
+  await act(async () => rendered.unmount());
+});
+
 test('a bridge without the registry mounts a declared order its legacy dispatch presents', async () => {
   const mercuryoCard = {
     id: 'synthetic-card',

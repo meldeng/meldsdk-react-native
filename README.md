@@ -171,8 +171,11 @@ Pass a `theme` prop to match the card form to your app. It is the same object th
   which takes effect with the next order.
 - It applies to the **Banxa card form**. On Android the form is drawn in a WebView and takes every
   value; `fontFamily` must name a font the WebView can resolve. On iOS the form is Primer's native
-  one: colours and corner radius apply, `fontFamily` has no effect, and a colour you set no longer
-  follows light or dark appearance, so set `background` and `text` together.
+  one: `primary`, `background`, `text` and `error` apply, `border` is not visible because the fields
+  are underlined in the `primary` colour, the corner radius rounds the pay button only, `fontFamily`
+  has no effect, and a colour you set no longer follows light or dark appearance, so set
+  `background` and `text` together.
+- A value of the wrong type, such as `borderRadius: '12px'`, is ignored without a log line.
 - Apple Pay, Google Pay and other providers' forms ignore it.
 - It needs the native SDKs that added theming: MeldSDK 0.14 on iOS and io.meld:meldsdk 0.12.0 on
   Android. A JavaScript-only update running on an older binary still mounts; the prop is ignored.

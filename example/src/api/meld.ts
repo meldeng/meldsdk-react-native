@@ -49,8 +49,9 @@ function post(path: string, body: object): Promise<Response> {
   });
 }
 
-// One quote per headless-capable provider for the corridor (no `serviceProviders` filter), so the
-// user can pick which provider to use — same as the iOS/Android/web demos.
+// One quote per headless-capable provider for the corridor, so the user can pick which provider to
+// use — same as the iOS/Android/web demos. `MELD_PROVIDERS` narrows it with a `serviceProviders`
+// filter.
 export async function fetchQuotes(
   paymentMethodType: PaymentMethodType = 'CREDIT_DEBIT_CARD',
 ): Promise<Quote[]> {
