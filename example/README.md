@@ -23,6 +23,7 @@ cp .env.example .env      # then edit .env:
 #   MELD_API_KEY=...       your sandbox/QA BASIC key
 #   MELD_CUSTOMER_ID=...   a customer with APPROVED Sumsub KYC
 #   MELD_API_HOST=api-qa.meld.io   (host only; default is api-sb.meld.io)
+#   MELD_DEMO_THEME=1      optional: a deliberately loud `theme` on the Banxa card form
 ```
 
 `.env` is read at **bundle time**, so after editing it restart Metro with a clean cache

@@ -6,7 +6,12 @@ import {
   MELD_DEST_CURRENCY,
   MELD_COUNTRY,
   MELD_WALLET,
+  MELD_DEMO_THEME,
+  MELD_AMOUNT,
+  MELD_PROVIDERS,
+  MELD_ACCEPT_TERMS,
 } from '@env';
+import type { MeldTheme } from '@meldcrypto/react-native-sdk';
 
 // Credentials come from a gitignored .env (copy .env.example -> .env). ⚠️ POC ONLY — DO NOT
 // SHIP: a real app creates the order on its backend so the API key never reaches the device;
@@ -32,12 +37,36 @@ export const CONFIG = {
 //   MELD_SOURCE_CURRENCY=USD MELD_DEST_CURRENCY=USDC MELD_COUNTRY=US \
 //   MELD_WALLET=0x4838B106FCe9647Bdf1E7877BF73cE8B0BAD5f97
 export const ORDER = {
-  sourceAmount: '15',
+  sourceAmount: MELD_AMOUNT || '15',
+  // demo-only: providers to ask for quotes (MELD_PROVIDERS=BANXA). Empty asks every headless one.
+  providers: (MELD_PROVIDERS || '')
+    .split(',')
+    .map(p => p.trim().toUpperCase())
+    .filter(Boolean),
+  // demo-only: MELD_ACCEPT_TERMS=1 sends the customer's acceptance of the provider's agreements on
+  // the order, which Banxa requires. A real app sends the moment its user actually accepted them.
+  acceptTerms: MELD_ACCEPT_TERMS === '1',
   sourceCurrencyCode: MELD_SOURCE_CURRENCY || 'EUR',
   destinationCurrencyCode: MELD_DEST_CURRENCY || 'BTC',
   countryCode: MELD_COUNTRY || 'FR',
   defaultWallet: MELD_WALLET || 'bc1qr74wmrcwqq9w5yxczxj6udts9mnqsh3xlhk5yp',
 };
+
+// demo-only: a deliberately loud theme, off unless MELD_DEMO_THEME=1. A real app passes its brand.
+export const DEMO_THEME: MeldTheme | undefined =
+  MELD_DEMO_THEME === '1'
+    ? {
+        colors: {
+          primary: '#E11D48',
+          background: '#FFF7ED',
+          text: '#3B0764',
+          border: '#F59E0B',
+          error: '#7C2D12',
+        },
+        borderRadius: 20,
+        fontFamily: 'Georgia, serif',
+      }
+    : undefined;
 
 // The server-held customer id is preferred; show an input only when it isn't set.
 export const needsCustomerField = !CONFIG.customerId;

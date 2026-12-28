@@ -64,6 +64,7 @@ export async function fetchQuotes(
   // Providers that quote on-behalf-of a customer (e.g. Uphold) require the customer id on the quote
   // itself, so the provider can resolve that customer's service-provider identity.
   if (CONFIG.customerId) body.customerId = CONFIG.customerId;
+  if (ORDER.providers.length) body.serviceProviders = ORDER.providers;
 
   const res = await post('/payments/crypto/quote?integrationMode=HEADLESS', body);
   const json = await res.json();
@@ -119,6 +120,9 @@ export async function createOrder(
     destinationWalletAddress: wallet,
     countryCode: ORDER.countryCode,
     clientIpAddress,
+    ...(ORDER.acceptTerms
+      ? { verification: { agreementAcceptedAt: new Date().toISOString() } }
+      : {}),
   });
   const json = await res.json();
   if (!res.ok)

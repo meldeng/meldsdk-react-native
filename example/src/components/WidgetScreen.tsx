@@ -5,6 +5,7 @@ import {
   type MeldApplePayRequest,
   type MeldOrder,
 } from '@meldcrypto/react-native-sdk';
+import { DEMO_THEME } from '../config';
 import { useWidgetEvents } from '../hooks/useWidgetEvents';
 import { StatusBanner } from './StatusBanner';
 
@@ -46,6 +47,7 @@ export function WidgetScreen({
         style={styles.fill}
         order={order}
         applePay={applePay}
+        theme={DEMO_THEME}
         {...handlers}
       />
       <View style={styles.logPanel}>

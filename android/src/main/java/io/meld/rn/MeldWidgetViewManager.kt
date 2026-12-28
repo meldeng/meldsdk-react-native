@@ -21,6 +21,21 @@ class MeldWidgetViewManager : SimpleViewManager<MeldWidgetView>() {
         view.setOrder(order)
     }
 
+    @ReactProp(name = "theme")
+    fun setTheme(view: MeldWidgetView, theme: ReadableMap?) {
+        view.setTheme(theme)
+    }
+
+    /**
+     * Mount once React Native has applied the whole batch of props, not from one prop's setter: the
+     * order of setters within a batch is not guaranteed, and an order mounted before its theme
+     * arrived would show the unthemed form.
+     */
+    override fun onAfterUpdateTransaction(view: MeldWidgetView) {
+        super.onAfterUpdateTransaction(view)
+        view.applyProps()
+    }
+
     override fun onDropViewInstance(view: MeldWidgetView) {
         view.unmount() // teardown when RN removes the component
         super.onDropViewInstance(view)

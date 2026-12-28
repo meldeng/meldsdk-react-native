@@ -10,6 +10,7 @@ import io.meld.sdk.Meld
 import io.meld.sdk.MeldError
 import io.meld.sdk.MeldEventHandlers
 import io.meld.sdk.MeldOrder
+import io.meld.sdk.MeldTheme
 import io.meld.sdk.MeldWidgetHandle
 
 /**
@@ -22,9 +23,26 @@ class MeldWidgetView(private val reactContext: ThemedReactContext) : FrameLayout
     // handlers capture this view strongly, so a stray event after teardown must be a no-op).
     private val lifecycle = MeldMountLifecycle<MeldWidgetHandle> { it.unmount() }
 
-    /** The order JSON from JS. A different order ends the current mount and mounts the new one. */
+    private var order: ReadableMap? = null
+    private var theme: ReadableMap? = null
+
+    /** The order JSON from JS. Mounted by [applyProps] once the whole prop batch is in. */
     fun setOrder(order: ReadableMap?) {
-        if (order == null) return lifecycle.detach()
+        this.order = order
+    }
+
+    /**
+     * How a themeable payment form should look. Read when the order mounts and deliberately not one
+     * of the mount's inputs: a theme that changes mid-payment must not restart the form the customer
+     * is filling in. The SDK validates every value and drops what it cannot use.
+     */
+    fun setTheme(theme: ReadableMap?) {
+        this.theme = theme
+    }
+
+    /** Mounts the current order. A different order ends the current mount and mounts the new one. */
+    fun applyProps() {
+        val order = order ?: return lifecycle.detach()
         val inputs = order.toHashMap()
         val paymentMethodType = paymentMethodTypeOf(inputs)
 
@@ -42,10 +60,11 @@ class MeldWidgetView(private val reactContext: ThemedReactContext) : FrameLayout
         val embeddable = Meld.capabilities(parsed).embeddable
         lifecycle.mount(inputs, { generation ->
             val handlers = handlers(generation)
+            val theme = theme?.let { MeldTheme.fromMap(it.toHashMap()) }
             mountWhere(
                 embeddable,
                 reactContext.currentActivity,
-                { Meld.mount(parsed, this, handlers) },
+                { Meld.mount(parsed, this, handlers, theme) },
                 { activity -> Meld.mount(parsed, activity, handlers) },
             )
         }, { generation, e ->

@@ -137,6 +137,46 @@ On Android the registry presents version 1 `MERCURYO_WIDGET`, `UPHOLD_WIDGET` an
 cards, and `GOOGLE_PAY` on `PROVIDER_HOSTED` with `COINBASE_PAYMENT_LINK`. It declines every Apple
 Pay protocol.
 
+### Theming the payment form
+
+Pass a `theme` prop to match the card form to your app. It is the same object the web SDK takes.
+
+```tsx
+<MeldWidget
+  style={{ flex: 1 }}
+  order={order}
+  theme={{
+    colors: {
+      primary: '#E11D48',    // pay button, focused field, loader
+      background: '#FFFFFF', // the form and its fields
+      text: '#111827',
+      border: '#D1D5DB',     // field border at rest
+      error: '#B91C1C',      // invalid-field border and message
+    },
+    borderRadius: 12,        // fields and buttons (0–64)
+    fontFamily: 'Inter, sans-serif',
+  }}
+  {...handlers}
+/>
+```
+
+- Every value is optional. Leave the theme out and the form looks exactly as it did before.
+- Colours are hex only (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`), `borderRadius` is a number from 0
+  to 64, and `fontFamily` takes letters, digits, spaces, commas, quotes, `-` and `_`. A value that
+  is not valid is skipped with a native log line and the provider's default is used for it; a bad theme
+  never throws and never stops the form from mounting.
+- The theme is read when the order mounts. Changing it afterwards does not restyle a form that is
+  already on screen.
+  A new `theme` object with the same values does not remount anything; neither does a changed one,
+  which takes effect with the next order.
+- It applies to the **Banxa card form**. On Android the form is drawn in a WebView and takes every
+  value; `fontFamily` must name a font the WebView can resolve. On iOS the form is Primer's native
+  one: colours and corner radius apply, `fontFamily` has no effect, and a colour you set no longer
+  follows light or dark appearance, so set `background` and `text` together.
+- Apple Pay, Google Pay and other providers' forms ignore it.
+- It needs the native SDKs that added theming: MeldSDK 0.14 on iOS and io.meld:meldsdk 0.12.0 on
+  Android. A JavaScript-only update running on an older binary still mounts; the prop is ignored.
+
 ### Check the device before you quote
 
 Ask whether this device can pay with a payment method at all before you request a quote, for
