@@ -37,15 +37,15 @@ Then install with **static frameworks** (`MeldSDK` is a Swift pod):
 cd ios && USE_FRAMEWORKS=static pod install
 ```
 
-This release (0.14.0) requires **MeldSDK 0.13.x** (`~> 0.13.0`) for version 2 of the
-`STRIPE_CRYPTO_ONRAMP` card protocol, on top of `Meld.ensureReady` (0.12), Polygon (formerly Coinme)
-card (0.11) and the readiness checks 0.10 introduced.
+This release requires **MeldSDK 0.14.x** (`~> 0.14.0`) for theming the Banxa card form, on top of
+version 2 of the `STRIPE_CRYPTO_ONRAMP` card protocol (0.13), `Meld.ensureReady` (0.12), Polygon
+(formerly Coinme) card (0.11) and the readiness checks 0.10 introduced.
 
-**Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.13.0`.** The wrapper's
+**Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.14.0`.** The wrapper's
 podspec already brings MeldSDK, so your app needs no pin. Look for a Podfile line such as
-`pod 'MeldSDK', '~> 0.12.0'`, and in Expo for an `expo-build-properties` entry such as
-`"extraPods": [{ "name": "MeldSDK", "version": "~> 0.12.0" }]` (prebuild again after changing it).
-`pod update MeldSDK` does not change an explicit pin, and while one excludes 0.13, `pod install`
+`pod 'MeldSDK', '~> 0.13.0'`, and in Expo for an `expo-build-properties` entry such as
+`"extraPods": [{ "name": "MeldSDK", "version": "~> 0.13.0" }]` (prebuild again after changing it).
+`pod update MeldSDK` does not change an explicit pin, and while one excludes 0.14, `pod install`
 cannot find compatible versions for MeldSDK. Then update a Podfile.lock that still holds an earlier
 version with `pod update MeldSDK`.
 
@@ -53,7 +53,7 @@ To test the example against a local native checkout instead of the published pod
 
 ```bash
 cd example/ios
-MELD_IOS_SDK_PATH=/absolute/path/to/meldsdk-ios POD_VERSION=0.13.0 USE_FRAMEWORKS=static pod install
+MELD_IOS_SDK_PATH=/absolute/path/to/meldsdk-ios POD_VERSION=0.14.0 USE_FRAMEWORKS=static pod install
 ```
 
 The override compiles the native SDK from source and does not relax the minimum dependency; CI and
@@ -66,8 +66,9 @@ Nothing to wire up beyond autolinking: the wrapper's Gradle module pulls in the 
 projects. `minSdk 24`+. The Android SDK declares the `INTERNET` and `CAMERA` permissions (camera is
 used for in-widget KYC); they merge into your app automatically.
 
-This release requires **io.meld:meldsdk 0.11.0** for Banxa Google Pay, on top of `Meld.ensureReady`
-(0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0 introduced. It brings Primer's Android
+This release requires **io.meld:meldsdk 0.12.0** for theming the Banxa card form, on top of Banxa
+Google Pay (0.11.0), `Meld.ensureReady` (0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0
+introduced. It brings Primer's Android
 SDK, `androidx.activity` and `androidx.browser` (Custom Tabs for hosted pages) with it. Primer needs
 `compileSdk 36` and Android Gradle plugin 8.9.1 or later, and `play-services-wallet` on 19.x. To
 build against an unreleased native checkout instead, publish it to Maven Local and pass the same
@@ -75,9 +76,9 @@ version to the app build:
 
 ```bash
 # in meldsdk-android
-./gradlew :meldsdk:publishToMavenLocal -PmeldsdkVersion=0.11.0-local
-# in the app's android/ directory (or export ORG_GRADLE_PROJECT_meldSdkVersion=0.11.0-local)
-./gradlew :app:assembleDebug -PmeldSdkVersion=0.11.0-local
+./gradlew :meldsdk:publishToMavenLocal -PmeldsdkVersion=0.12.0-local
+# in the app's android/ directory (or export ORG_GRADLE_PROJECT_meldSdkVersion=0.12.0-local)
+./gradlew :app:assembleDebug -PmeldSdkVersion=0.12.0-local
 ```
 
 The override searches Maven Local for the `io.meld` group only. Without it the wrapper resolves
@@ -136,6 +137,49 @@ app build.
 On Android the registry presents version 1 `MERCURYO_WIDGET`, `UPHOLD_WIDGET` and `BANXA_CHECKOUT`
 cards, and `GOOGLE_PAY` on `PROVIDER_HOSTED` with `COINBASE_PAYMENT_LINK`. It declines every Apple
 Pay protocol.
+
+### Theming the payment form
+
+Pass a `theme` prop to match the card form to your app. It is the same object the web SDK takes.
+
+```tsx
+<MeldWidget
+  style={{ flex: 1 }}
+  order={order}
+  theme={{
+    colors: {
+      primary: '#E11D48',    // pay button, focused field, loader
+      background: '#FFFFFF', // the form and its fields
+      text: '#111827',
+      border: '#D1D5DB',     // field border at rest
+      error: '#B91C1C',      // invalid-field border and message
+    },
+    borderRadius: 12,        // fields and buttons (0–64)
+    fontFamily: 'Inter, sans-serif',
+  }}
+  {...handlers}
+/>
+```
+
+- Every value is optional. Leave the theme out and the form looks exactly as it did before.
+- Colours are hex only (`#RGB`, `#RGBA`, `#RRGGBB`, `#RRGGBBAA`), `borderRadius` is a number from 0
+  to 64, and `fontFamily` takes letters, digits, spaces, commas, quotes, `-` and `_`. A value that
+  is not valid is skipped with a native log line and the provider's default is used for it; a bad theme
+  never throws and never stops the form from mounting.
+- The theme is read when the order mounts. Changing it afterwards does not restyle a form that is
+  already on screen.
+  A new `theme` object with the same values does not remount anything; neither does a changed one,
+  which takes effect with the next order.
+- It applies to the **Banxa card form**. On Android the form is drawn in a WebView and takes every
+  value; `fontFamily` must name a font the WebView can resolve. On iOS the form is Primer's native
+  one: `primary`, `background`, `text` and `error` apply, `border` is not visible because the fields
+  are underlined in the `primary` colour, the corner radius rounds the pay button only, `fontFamily`
+  has no effect, and a colour you set no longer follows light or dark appearance, so set
+  `background` and `text` together.
+- A value of the wrong type, such as `borderRadius: '12px'`, is ignored without a log line.
+- Apple Pay, Google Pay and other providers' forms ignore it.
+- It needs the native SDKs that added theming: MeldSDK 0.14 on iOS and io.meld:meldsdk 0.12.0 on
+  Android. A JavaScript-only update running on an older binary still mounts; the prop is ignored.
 
 ### Check the device before you quote
 

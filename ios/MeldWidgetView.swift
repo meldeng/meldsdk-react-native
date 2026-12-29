@@ -25,6 +25,11 @@ final class MeldWidgetView: UIView {
     // validated here; protocol selection and order binding remain in MeldSDK.
     @objc var applePay: NSDictionary?
 
+    // How a themeable payment form should look. Read when the order mounts and deliberately not part
+    // of the mount signature: a theme that changes mid-payment must not restart the form the customer
+    // is filling in. MeldSDK validates every value and drops what it cannot use.
+    @objc var theme: NSDictionary?
+
     /// Mount once React Native has finished applying a batch of props, NOT from an individual
     /// property observer.
     ///
@@ -72,7 +77,7 @@ final class MeldWidgetView: UIView {
             // [weak self]: WebKit retains the script handler (and thus the session) for the
             // WebView's lifetime; capturing self strongly here would form a retain cycle that
             // only breaks at removeFromSuperview -> unmount.
-            return try Meld.mount(parsed, into: embeddable ? self : nil, applePay: applePayRequest(), handlers: MeldEventHandlers(
+            return try Meld.mount(parsed, into: embeddable ? self : nil, applePay: applePayRequest(), theme: meldTheme(), handlers: MeldEventHandlers(
                 onReady: { [weak self] id in self?.emit(generation) { $0.onReady?(["orderId": id ?? ""]) } },
                 onPaymentSubmitted: { [weak self] id in self?.emit(generation) { $0.onPaymentSubmitted?(["orderId": id ?? ""]) } },
                 onStatusChange: { [weak self] e in
@@ -128,6 +133,11 @@ final class MeldWidgetView: UIView {
         return MeldApplePayRequest(
             amount: input.amount, currencyCode: input.currencyCode, walletAddress: input.walletAddress,
             clientIpAddress: input.clientIpAddress, email: input.email, summaryItemLabel: input.summaryItemLabel)
+    }
+
+    /// The JS `theme` prop as the SDK's type, or nil when the prop is absent.
+    private func meldTheme() -> MeldTheme? {
+        (theme as? [String: Any]).map { MeldTheme(json: $0) }
     }
 
     private func emit(_ generation: UUID, _ event: (MeldWidgetView) -> Void) {

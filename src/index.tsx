@@ -202,11 +202,41 @@ export interface MeldApplePayRequest {
   summaryItemLabel?: string;
 }
 
+/**
+ * How the payment form should look: the same object on the web, iOS and Android SDKs. Every value
+ * is optional. A value the SDK cannot use is ignored on its own and the rest still applies, so a
+ * theme never fails a mount; with no theme the form looks as it always has.
+ */
+export interface MeldTheme {
+  /** Hex only: `#RGB`, `#RGBA`, `#RRGGBB` or `#RRGGBBAA`. Any other notation is ignored. */
+  colors?: {
+    /** The brand colour: the pay button, the focused field and the loader. */
+    primary?: string;
+    /** The form's background. */
+    background?: string;
+    /** Labels and typed text. */
+    text?: string;
+    /** A field's border at rest. */
+    border?: string;
+    /** A field's border and message when its value is invalid. */
+    error?: string;
+  };
+  /** Corner radius of fields and buttons, from 0 to 64. */
+  borderRadius?: number;
+  /**
+   * A CSS font-family list, such as `'Inter, sans-serif'`: letters, digits, spaces, commas, quotes,
+   * hyphens and underscores. Applied on Android. The iOS card form is Primer's native one, which has
+   * no font setting and keeps the system font.
+   */
+  fontFamily?: string;
+}
+
 // The native component (registered by MeldWidgetManager). Events arrive under `nativeEvent`.
 interface NativeProps {
   style?: ViewStyle;
   order: MeldOrder;
   applePay?: MeldApplePayRequest;
+  theme?: MeldTheme;
   accessibilityElementsHidden?: boolean;
   importantForAccessibility?: 'auto' | 'yes' | 'no' | 'no-hide-descendants';
   onReady?: (e: { nativeEvent: { orderId?: string } }) => void;
@@ -234,6 +264,12 @@ export interface MeldWidgetProps {
    * without knowing which provider the order was routed to.
    */
   applePay?: MeldApplePayRequest;
+  /**
+   * Restyles a payment form that supports it, today the Banxa card form; other surfaces ignore it.
+   * Read when the order mounts: changing it afterwards does not restart or restyle a form the
+   * customer is filling in, and takes effect with the next order.
+   */
+  theme?: MeldTheme;
   onReady?: (orderId?: string) => void;
   /**
    * The customer finished paying: the success terminal. Never settlement — that is your backend
