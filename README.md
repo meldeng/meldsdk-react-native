@@ -37,15 +37,15 @@ Then install with **static frameworks** (`MeldSDK` is a Swift pod):
 cd ios && USE_FRAMEWORKS=static pod install
 ```
 
-This release (0.14.0) requires **MeldSDK 0.13.x** (`~> 0.13.0`) for version 2 of the
-`STRIPE_CRYPTO_ONRAMP` card protocol, on top of `Meld.ensureReady` (0.12), Polygon (formerly Coinme)
-card (0.11) and the readiness checks 0.10 introduced.
+This release requires **MeldSDK 0.14.x** (`~> 0.14.0`) for theming the Banxa card form, on top of
+version 2 of the `STRIPE_CRYPTO_ONRAMP` card protocol (0.13), `Meld.ensureReady` (0.12), Polygon
+(formerly Coinme) card (0.11) and the readiness checks 0.10 introduced.
 
-**Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.13.0`.** The wrapper's
+**Before you upgrade, remove any MeldSDK pin of your own, or raise it to `~> 0.14.0`.** The wrapper's
 podspec already brings MeldSDK, so your app needs no pin. Look for a Podfile line such as
-`pod 'MeldSDK', '~> 0.12.0'`, and in Expo for an `expo-build-properties` entry such as
-`"extraPods": [{ "name": "MeldSDK", "version": "~> 0.12.0" }]` (prebuild again after changing it).
-`pod update MeldSDK` does not change an explicit pin, and while one excludes 0.13, `pod install`
+`pod 'MeldSDK', '~> 0.13.0'`, and in Expo for an `expo-build-properties` entry such as
+`"extraPods": [{ "name": "MeldSDK", "version": "~> 0.13.0" }]` (prebuild again after changing it).
+`pod update MeldSDK` does not change an explicit pin, and while one excludes 0.14, `pod install`
 cannot find compatible versions for MeldSDK. Then update a Podfile.lock that still holds an earlier
 version with `pod update MeldSDK`.
 
@@ -53,7 +53,7 @@ To test the example against a local native checkout instead of the published pod
 
 ```bash
 cd example/ios
-MELD_IOS_SDK_PATH=/absolute/path/to/meldsdk-ios POD_VERSION=0.13.0 USE_FRAMEWORKS=static pod install
+MELD_IOS_SDK_PATH=/absolute/path/to/meldsdk-ios POD_VERSION=0.14.0 USE_FRAMEWORKS=static pod install
 ```
 
 The override compiles the native SDK from source and does not relax the minimum dependency; CI and
@@ -66,8 +66,9 @@ Nothing to wire up beyond autolinking: the wrapper's Gradle module pulls in the 
 projects. `minSdk 24`+. The Android SDK declares the `INTERNET` and `CAMERA` permissions (camera is
 used for in-widget KYC); they merge into your app automatically.
 
-This release requires **io.meld:meldsdk 0.11.0** for Banxa Google Pay, on top of `Meld.ensureReady`
-(0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0 introduced. It brings Primer's Android
+This release requires **io.meld:meldsdk 0.12.0** for theming the Banxa card form, on top of Banxa
+Google Pay (0.11.0), `Meld.ensureReady` (0.10.0), Polygon card (0.9.0) and the readiness checks 0.8.0
+introduced. It brings Primer's Android
 SDK, `androidx.activity` and `androidx.browser` (Custom Tabs for hosted pages) with it. Primer needs
 `compileSdk 36` and Android Gradle plugin 8.9.1 or later, and `play-services-wallet` on 19.x. To
 build against an unreleased native checkout instead, publish it to Maven Local and pass the same
@@ -75,9 +76,9 @@ version to the app build:
 
 ```bash
 # in meldsdk-android
-./gradlew :meldsdk:publishToMavenLocal -PmeldsdkVersion=0.11.0-local
-# in the app's android/ directory (or export ORG_GRADLE_PROJECT_meldSdkVersion=0.11.0-local)
-./gradlew :app:assembleDebug -PmeldSdkVersion=0.11.0-local
+./gradlew :meldsdk:publishToMavenLocal -PmeldsdkVersion=0.12.0-local
+# in the app's android/ directory (or export ORG_GRADLE_PROJECT_meldSdkVersion=0.12.0-local)
+./gradlew :app:assembleDebug -PmeldSdkVersion=0.12.0-local
 ```
 
 The override searches Maven Local for the `io.meld` group only. Without it the wrapper resolves
